@@ -7,9 +7,10 @@ Android anime app, home screen. Kotlin (Jetpack Compose UI) and Java (data).
 - **GitHub (works from a phone):** upload the contents of this folder to the root of a repository,
   including the hidden `.github` folder. Each push to main builds the APK and publishes it under Releases.
 
-## Change the content
-`data/SampleRepository.java` holds made-up titles. Implement `AnimeRepository` with a catalogue
-you have the rights to stream, and set `coverUrl` to show real cover art.
+## Data
+Live from the [AniList GraphQL API](https://docs.anilist.co) (no key; free for non-commercial use).
+The green badge is episodes aired. The blue badge means an English voice cast is listed; AniList has no dubbed episode count.
+"Watch" opens official streaming services. The app hosts no video.
 
 ## Not built yet
-Video player, search, accounts, saved list.
+In-app player, search, accounts, saved list.

@@ -1,50 +1,45 @@
 package com.kirobeta.app.data;
 
-/** One title. Pure Java, so it can be shared with any backend code. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** One title as returned by AniList. */
 public final class Anime {
-    public enum Type {
-        TV("TV"), MOVIE("Movie"), OVA("OVA"), ONA("ONA");
+    public static final class Link {
+        public final String site;
+        public final String url;
 
-        private final String label;
-
-        Type(String label) { this.label = label; }
-
-        public String getLabel() { return label; }
+        Link(String site, String url) {
+            this.site = site;
+            this.url = url;
+        }
     }
 
-    private final String id;
-    private final String title;
-    private final Type type;
-    private final int subCount;
-    private final int dubCount;
-    private final int totalEpisodes;
-    private final int year;
-    private final String genres;
-    private final String synopsis;
-    private final String coverUrl; // null shows the drawn placeholder
+    public int id;
+    public String title = "";
+    public String format = "";      // TV, Movie, OVA...
+    public String coverUrl;
+    public String bannerUrl;        // may be null
+    public String synopsis = "";
+    public String genres = "";
+    public int year;                // 0 when unknown
+    public int score;               // 0..100, 0 when unrated
+    public int episodesOut;         // episodes aired so far
+    public int totalEpisodes;       // 0 when not announced
+    public boolean hasEnglishDub;   // an English voice cast is listed
+    public int latestEpisode;       // set only in the latest episodes list
+    public long airedAt;            // epoch seconds, latest episodes only
+    public String trailerUrl;       // may be null
+    public String siteUrl;
+    public final List<Link> streams = new ArrayList<>();
 
-    public Anime(String id, String title, Type type, int subCount, int dubCount,
-                 int totalEpisodes, int year, String genres, String synopsis, String coverUrl) {
-        this.id = id;
-        this.title = title;
-        this.type = type;
-        this.subCount = subCount;
-        this.dubCount = dubCount;
-        this.totalEpisodes = totalEpisodes;
-        this.year = year;
-        this.genres = genres;
-        this.synopsis = synopsis;
-        this.coverUrl = coverUrl;
+    Anime copy() {
+        Anime a = new Anime();
+        a.id = id; a.title = title; a.format = format; a.coverUrl = coverUrl;
+        a.bannerUrl = bannerUrl; a.synopsis = synopsis; a.genres = genres; a.year = year;
+        a.score = score; a.episodesOut = episodesOut; a.totalEpisodes = totalEpisodes;
+        a.hasEnglishDub = hasEnglishDub; a.trailerUrl = trailerUrl; a.siteUrl = siteUrl;
+        a.streams.addAll(streams);
+        return a;
     }
-
-    public String getId() { return id; }
-    public String getTitle() { return title; }
-    public Type getType() { return type; }
-    public int getSubCount() { return subCount; }
-    public int getDubCount() { return dubCount; }
-    public int getTotalEpisodes() { return totalEpisodes; }
-    public int getYear() { return year; }
-    public String getGenres() { return genres; }
-    public String getSynopsis() { return synopsis; }
-    public String getCoverUrl() { return coverUrl; }
 }

@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.kirobeta.app.R
 
-/** shadcn/ui "zinc" tokens. */
+/** shadcn/ui "neutral" tokens: white and near black only. */
 data class KiroColors(
     val background: Color,
     val card: Color,
@@ -28,23 +28,23 @@ data class KiroColors(
 )
 
 private val Dark = KiroColors(
-    background = Color(0xFF09090B), card = Color(0xFF18181B), muted = Color(0xFF27272A),
-    border = Color(0xFF27272A), foreground = Color(0xFFFAFAFA), mutedForeground = Color(0xFFA1A1AA),
-    primary = Color(0xFFFAFAFA), primaryForeground = Color(0xFF18181B),
+    background = Color(0xFF0A0A0A), card = Color(0xFF141414), muted = Color(0xFF262626),
+    border = Color(0x1AFFFFFF), foreground = Color(0xFFFAFAFA), mutedForeground = Color(0xFFA3A3A3),
+    primary = Color(0xFFFAFAFA), primaryForeground = Color(0xFF171717),
 )
 
 private val Light = KiroColors(
-    background = Color(0xFFFFFFFF), card = Color(0xFFFFFFFF), muted = Color(0xFFF4F4F5),
-    border = Color(0xFFE4E4E7), foreground = Color(0xFF09090B), mutedForeground = Color(0xFF71717A),
-    primary = Color(0xFF18181B), primaryForeground = Color(0xFFFAFAFA),
+    background = Color(0xFFFFFFFF), card = Color(0xFFFFFFFF), muted = Color(0xFFF5F5F5),
+    border = Color(0xFFE5E5E5), foreground = Color(0xFF0A0A0A), mutedForeground = Color(0xFF666666),
+    primary = Color(0xFF171717), primaryForeground = Color(0xFFFAFAFA),
 )
 
-/** The only accents: the sub and dub badges. Same in both themes. */
+/** The only color in the app: the sub and dub badges. */
 object Badge {
     val sub = Color(0xFFB0E3AF)
     val dub = Color(0xFFB7E6FF)
     val ink = Color(0xFF111113)
-    val type = Color(0xE6202023)
+    val type = Color(0xD9171717)
 }
 
 private val Geist = FontFamily(
@@ -58,9 +58,11 @@ private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) 
 )
 
 object Type {
+    val hero = style(32, 38, FontWeight.SemiBold)
+    val heroWide = style(48, 54, FontWeight.SemiBold)
     val display = style(28, 34, FontWeight.SemiBold)
-    val title = style(18, 24, FontWeight.SemiBold)
-    val body = style(14, 20)
+    val title = style(20, 28, FontWeight.SemiBold)
+    val body = style(14, 22)
     val label = style(14, 20, FontWeight.Medium)
     val small = style(12, 16)
     val badge = style(12, 16, FontWeight.SemiBold)

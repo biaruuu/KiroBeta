@@ -1,0 +1,7 @@
+-d
+/tmp/j2
+-cp
+/dev/null
+app/src/main/java/com/kirobeta/app/data/AniListRepository.java
+app/src/main/java/com/kirobeta/app/data/Anime.java
+app/src/main/java/com/kirobeta/app/data/HomeFeed.java

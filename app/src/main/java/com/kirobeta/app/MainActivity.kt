@@ -13,7 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.kirobeta.app.data.SampleRepository
+import com.kirobeta.app.data.AniListRepository
+import com.kirobeta.app.data.HomeFeed
+import com.kirobeta.app.ui.home.ErrorState
+import com.kirobeta.app.ui.home.LoadingState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.mutableIntStateOf
 import com.kirobeta.app.ui.home.HomeScreen
 import com.kirobeta.app.ui.theme.KiroTheme
 
@@ -21,7 +27,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("kirobeta", Context.MODE_PRIVATE)
-        val feed = SampleRepository().loadHome()
+        val repository = AniListRepository(cacheDir)
 
         setContent {
             val systemDark = isSystemInDarkTheme()
@@ -37,15 +43,35 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
 
+            var feed by remember { mutableStateOf<HomeFeed?>(null) }
+            var error by remember { mutableStateOf<String?>(null) }
+            var attempt by remember { mutableIntStateOf(0) }
+
+            LaunchedEffect(attempt) {
+                error = null
+                try {
+                    feed = withContext(Dispatchers.IO) { repository.load(attempt > 0) }
+                } catch (e: java.io.IOException) {
+                    error = e.message ?: "Check your internet connection"
+                }
+            }
+
             KiroTheme(dark) {
-                HomeScreen(
-                    feed = feed,
-                    dark = dark,
-                    onToggleTheme = {
-                        choice = !dark
-                        prefs.edit().putBoolean("dark", !dark).apply()
-                    },
-                )
+                val current = feed
+                val failure = error
+                when {
+                    current != null -> HomeScreen(
+                        feed = current,
+                        dark = dark,
+                        onToggleTheme = {
+                            choice = !dark
+                            prefs.edit().putBoolean("dark", !dark).apply()
+                        },
+                        onRefresh = { attempt++ },
+                    )
+                    failure != null -> ErrorState(failure) { attempt++ }
+                    else -> LoadingState()
+                }
             }
         }
     }

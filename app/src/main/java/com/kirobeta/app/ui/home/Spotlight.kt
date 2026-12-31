@@ -1,92 +1,126 @@
 package com.kirobeta.app.ui.home
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kirobeta.app.R
 import com.kirobeta.app.data.Anime
-import com.kirobeta.app.ui.components.Cover
 import com.kirobeta.app.ui.components.KiroButton
+import com.kirobeta.app.ui.components.Picture
 import com.kirobeta.app.ui.components.SubDubBadge
 import com.kirobeta.app.ui.components.TypeBadge
 import com.kirobeta.app.ui.theme.Kiro
 import com.kirobeta.app.ui.theme.Type
 import kotlinx.coroutines.launch
 
-/** Hero pager. It moves only when the user swipes or picks a dot. */
+/** Fullscreen swipeable hero that fades into the page, with centered dots. */
 @Composable
-fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, onPlay: (Anime) -> Unit, onDetails: (Anime) -> Unit) {
+fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, onWatch: (Anime) -> Unit, onDetails: (Anime) -> Unit) {
+    if (items.isEmpty()) return
     val pager = rememberPagerState { items.size }
     val scope = rememberCoroutineScope()
-    val shape = RoundedCornerShape(16.dp)
+    val c = Kiro.colors
+    val short = height < 520.dp
+    val align = if (wide) Alignment.Start else Alignment.CenterHorizontally
+    val textAlign = if (wide) TextAlign.Start else TextAlign.Center
 
-    Box(Modifier.fillMaxWidth().height(height).clip(shape).border(1.dp, Kiro.colors.border, shape)) {
+    Box(Modifier.fillMaxWidth().height(height)) {
         HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
             val anime = items[page]
             Box(Modifier.fillMaxSize()) {
-                Cover(anime, Modifier.fillMaxSize())
-                // Neutral scrim so the text stays readable over any cover.
+                // Tall cover on upright screens, wide banner on landscape ones.
+                Picture(if (wide) anime.bannerUrl ?: anime.coverUrl else anime.coverUrl, null, Modifier.fillMaxSize())
+                // Shadow under the top bar, then a long fade into the page color.
                 Box(
                     Modifier.fillMaxSize().background(
-                        Brush.verticalGradient(listOf(Color.Transparent, Color(0xF209090B))),
+                        Brush.verticalGradient(
+                            0f to c.background.copy(alpha = 0.7f),
+                            0.18f to Color.Transparent,
+                            0.4f to Color.Transparent,
+                            0.66f to c.background.copy(alpha = 0.85f),
+                            0.9f to c.background,
+                        ),
                     ),
                 )
+                if (wide) {
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            Brush.horizontalGradient(0f to c.background.copy(alpha = 0.9f), 0.65f to Color.Transparent),
+                        ),
+                    )
+                }
                 Column(
                     Modifier
-                        .align(Alignment.BottomStart)
-                        .widthIn(max = 520.dp)
-                        .padding(start = if (wide) 32.dp else 16.dp, end = 16.dp, bottom = 40.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
+                        .widthIn(max = 640.dp)
+                        .padding(start = if (wide) 48.dp else 24.dp, end = 24.dp, bottom = 56.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = align,
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TypeBadge(anime.type.label)
-                        SubDubBadge(anime.subCount, anime.dubCount)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TypeBadge(anime.format)
+                        SubDubBadge(anime)
                     }
-                    Text(anime.title, style = Type.display, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text("${anime.year}  ·  ${anime.genres}", style = Type.small, color = Color(0xFFD4D4D8))
-                    Text(anime.synopsis, style = Type.body, color = Color(0xFFD4D4D8), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        anime.title,
+                        style = if (wide && !short) Type.heroWide else Type.hero,
+                        color = c.foreground, textAlign = textAlign, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                    val facts = listOfNotNull(
+                        anime.year.takeIf { it > 0 }?.toString(),
+                        anime.score.takeIf { it > 0 }?.let { "$it% score" },
+                        anime.genres.takeIf { it.isNotEmpty() },
+                    ).joinToString("  ·  ")
+                    Text(facts, style = Type.small, color = c.mutedForeground, textAlign = textAlign, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (!short) {
+                        Text(anime.synopsis, style = Type.body, color = c.mutedForeground, textAlign = textAlign, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        KiroButton("Watch now", { onPlay(anime) }, icon = R.drawable.ic_play)
+                        KiroButton("Watch now", { onWatch(anime) }, icon = R.drawable.ic_play)
                         KiroButton("Details", { onDetails(anime) }, icon = R.drawable.ic_info, outline = true)
                     }
                 }
             }
         }
-        Row(Modifier.align(Alignment.BottomCenter).fillMaxHeight(0.1f), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
             repeat(items.size) { i ->
-                // 24dp touch target around an 8dp dot
+                val dot by animateDpAsState(if (i == pager.currentPage) 24.dp else 8.dp, label = "dot")
                 Box(
-                    Modifier.size(24.dp).clip(CircleShape).clickable { scope.launch { pager.animateScrollToPage(i) } },
+                    Modifier
+                        .size(width = dot + 8.dp, height = 24.dp)
+                        .clip(CircleShape)
+                        .clickable { scope.launch { pager.animateScrollToPage(i) } },
                     contentAlignment = Alignment.Center,
                 ) {
-                    val alpha = if (i == pager.currentPage) 1f else 0.35f
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White.copy(alpha = alpha)))
+                    val color = if (i == pager.currentPage) c.foreground else c.foreground.copy(alpha = 0.3f)
+                    Box(Modifier.width(dot).height(8.dp).clip(CircleShape).background(color))
                 }
             }
         }

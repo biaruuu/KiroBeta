@@ -1,0 +1,45 @@
+package com.kirobeta.app;
+
+import static org.junit.Assert.assertFalse;
+
+import com.kirobeta.app.data.AniListRepository;
+import com.kirobeta.app.data.Anime;
+import com.kirobeta.app.data.HomeFeed;
+
+import org.junit.Test;
+
+import java.io.PrintWriter;
+import java.lang.reflect.Field;
+import java.util.List;
+
+/** Calls the real AniList API and writes what came back to build/live-data.txt. */
+public class LiveApiTest {
+    @Test
+    public void everySectionHasRealData() throws Exception {
+        new java.io.File("build").mkdirs();
+        HomeFeed feed;
+        try (PrintWriter out = new PrintWriter("build/live-data.txt")) {
+            try {
+                feed = new AniListRepository(null).load(true);
+            } catch (Exception e) {
+                e.printStackTrace(out);
+                throw e;
+            }
+            for (Field field : HomeFeed.class.getFields()) {
+                if (!List.class.isAssignableFrom(field.getType())) continue;
+                @SuppressWarnings("unchecked")
+                List<Anime> list = (List<Anime>) field.get(feed);
+                out.println(field.getName() + " (" + list.size() + ")");
+                for (Anime a : list.subList(0, Math.min(4, list.size()))) {
+                    out.println("   " + a.title + " | " + a.format + " | out " + a.episodesOut
+                            + " | dub " + a.hasEnglishDub + " | streams " + a.streams.size());
+                }
+            }
+        }
+        for (Field field : HomeFeed.class.getFields()) {
+            if (List.class.isAssignableFrom(field.getType())) {
+                assertFalse(field.getName() + " is empty", ((List<?>) field.get(feed)).isEmpty());
+            }
+        }
+    }
+}
