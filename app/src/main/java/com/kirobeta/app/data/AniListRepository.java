@@ -5,31 +5,30 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 /**
- * Home data from the public AniList GraphQL API (https://docs.anilist.co).
- * Three requests per refresh, saved for 10 minutes to stay under the rate limit.
+ * Home data, fetched live on every load: titles from the AniList GraphQL API and
+ * English dub status from MyDubList (CC BY 4.0, https://mydublist.com).
  * load() blocks, so call it off the main thread.
  */
 public final class AniListRepository {
     private static final String ENDPOINT = "https://graphql.anilist.co";
-    private static final long FRESH_MS = 10 * 60 * 1000;
+    private static final String DUBS =
+            "https://raw.githubusercontent.com/Joelis57/MyDubList/main/dubs/confidence/normal/dubbed_english.json";
 
     private static final String FIELDS =
-            "fragment m on Media { id type isAdult countryOfOrigin title { english romaji } format status "
-            + "episodes nextAiringEpisode { episode } coverImage { extraLarge } bannerImage "
+            "fragment m on Media { id idMal type isAdult countryOfOrigin title { english romaji } format status "
+            + "episodes nextAiringEpisode { episode } coverImage { large extraLarge } bannerImage "
             + "description(asHtml: false) genres seasonYear startDate { year } averageScore siteUrl "
             + "trailer { id site } externalLinks { site url type language } }";
 
@@ -51,80 +50,39 @@ public final class AniListRepository {
             + " month: Page(perPage: 50) { mediaTrends(date_greater: $month, sort: TRENDING_DESC) { media { ...m } } }"
             + " } " + FIELDS;
 
-    private final File cache; // may be null
-
-    public AniListRepository(File cacheDir) {
-        cache = cacheDir == null ? null : new File(cacheDir, "home-v3.json");
-    }
-
-    public HomeFeed load(boolean force) throws IOException {
-        boolean haveCache = cache != null && cache.isFile();
-        if (!force && haveCache && System.currentTimeMillis() - cache.lastModified() < FRESH_MS) {
-            try {
-                return parse(readCache());
-            } catch (JSONException | IOException ignored) {
-                // A damaged file is replaced by the network copy below.
-            }
-        }
+    public HomeFeed load() throws IOException {
         try {
-            JSONObject raw = fetch();
-            HomeFeed feed = parse(raw);
-            if (cache != null) {
-                Files.write(cache.toPath(), raw.toString().getBytes(StandardCharsets.UTF_8));
+            long now = System.currentTimeMillis() / 1000;
+            JSONObject variables = new JSONObject()
+                    .put("now", now)
+                    .put("day", now - 2 * 86400)
+                    .put("week", now - 7 * 86400)
+                    .put("month", now - 30 * 86400);
+            JSONObject raw = new JSONObject()
+                    .put("lists", post(LISTS_QUERY, new JSONObject()))
+                    .put("activity", post(ACTIVITY_QUERY, variables));
+            // Dub badges are extra: the screen still works if this request fails.
+            try {
+                raw.put("dubs", getJson(DUBS));
+            } catch (IOException | JSONException ignored) {
+                raw.put("dubs", new JSONObject());
             }
-            return feed;
-        } catch (JSONException | IOException error) {
-            if (haveCache) {
-                try {
-                    HomeFeed feed = parse(readCache());
-                    feed.stale = true;
-                    return feed;
-                } catch (JSONException ignored) {
-                    // Fall through to the original error.
-                }
-            }
-            if (error instanceof IOException) throw (IOException) error;
+            return parse(raw);
+        } catch (JSONException error) {
             throw new IOException("AniList sent an unexpected response", error);
         }
     }
 
-    private JSONObject readCache() throws IOException, JSONException {
-        return new JSONObject(new String(Files.readAllBytes(cache.toPath()), StandardCharsets.UTF_8));
-    }
-
-    private JSONObject fetch() throws IOException, JSONException {
-        long now = System.currentTimeMillis() / 1000;
-        JSONObject variables = new JSONObject()
-                .put("now", now)
-                .put("day", now - 2 * 86400)
-                .put("week", now - 7 * 86400)
-                .put("month", now - 30 * 86400);
-        JSONObject raw = new JSONObject()
-                .put("lists", post(LISTS_QUERY, new JSONObject()))
-                .put("activity", post(ACTIVITY_QUERY, variables));
-        // Dub badges are extra: the screen still works if this request fails.
+    private static JSONObject getJson(String url) throws IOException, JSONException {
+        HttpURLConnection http = (HttpURLConnection) new URL(url).openConnection();
         try {
-            raw.put("dubs", post(dubQuery(raw), new JSONObject()));
-        } catch (IOException ignored) {
-            raw.put("dubs", new JSONObject());
+            http.setConnectTimeout(8000);
+            http.setReadTimeout(10000);
+            if (http.getResponseCode() != 200) throw new IOException("Dub list unavailable");
+            return new JSONObject(read(http.getInputStream()));
+        } finally {
+            http.disconnect();
         }
-        return raw;
-    }
-
-    private static String dubQuery(JSONObject raw) throws JSONException {
-        Map<Integer, Anime> ids = new LinkedHashMap<>();
-        HomeFeed feed = parse(raw);
-        for (List<Anime> list : allLists(feed)) {
-            for (Anime a : list) ids.put(a.id, a);
-        }
-        List<Integer> all = new ArrayList<>(ids.keySet());
-        StringBuilder query = new StringBuilder("query {");
-        for (int page = 0; page * 50 < all.size() && page < 4; page++) {
-            List<Integer> slice = all.subList(page * 50, Math.min(all.size(), page * 50 + 50));
-            query.append(" p").append(page).append(": Page(perPage: 50) { media(id_in: ").append(slice)
-                    .append(") { id characters(role: MAIN, perPage: 3) { edges { voiceActors(language: ENGLISH) { id } } } } }");
-        }
-        return query.append(" }").toString();
     }
 
     private static JSONObject post(String query, JSONObject variables) throws IOException, JSONException {
@@ -136,7 +94,7 @@ public final class AniListRepository {
             http.setDoOutput(true);
             http.setRequestProperty("Content-Type", "application/json");
             http.setRequestProperty("Accept", "application/json");
-            http.setRequestProperty("User-Agent", "KiroBeta/0.2");
+            http.setRequestProperty("User-Agent", "KiroBeta/0.3");
             byte[] body = new JSONObject().put("query", query).put("variables", variables)
                     .toString().getBytes(StandardCharsets.UTF_8);
             try (OutputStream out = http.getOutputStream()) {
@@ -245,7 +203,9 @@ public final class AniListRepository {
         a.format = format == null ? "Anime" : format.equals("MOVIE") ? "Movie"
                 : format.equals("TV_SHORT") ? "TV short" : format.equals("SPECIAL") ? "Special"
                 : format.equals("MUSIC") ? "Music" : format;
-        a.coverUrl = text(m.optJSONObject("coverImage"), "extraLarge");
+        a.malId = m.optInt("idMal", 0);
+        a.coverUrl = text(m.optJSONObject("coverImage"), "large");
+        a.heroUrl = text(m.optJSONObject("coverImage"), "extraLarge");
         a.bannerUrl = text(m, "bannerImage");
         String description = text(m, "description");
         if (description != null) {
@@ -267,6 +227,7 @@ public final class AniListRepository {
         String status = text(m, "status");
         if (next != null) a.episodesOut = Math.max(0, next.optInt("episode", 1) - 1);
         else if ("FINISHED".equals(status)) a.episodesOut = a.totalEpisodes;
+        a.finished = "FINISHED".equals(status);
         a.siteUrl = text(m, "siteUrl");
         JSONObject trailer = m.optJSONObject("trailer");
         if (trailer != null && "youtube".equals(text(trailer, "site"))) {
@@ -289,23 +250,21 @@ public final class AniListRepository {
         return a;
     }
 
-    private static void applyDubs(HomeFeed feed, JSONObject dubs) throws JSONException {
-        List<Integer> dubbed = new ArrayList<>();
-        for (int page = 0; dubs.has("p" + page); page++) {
-            JSONArray media = dubs.getJSONObject("p" + page).getJSONArray("media");
-            for (int i = 0; i < media.length(); i++) {
-                JSONObject m = media.getJSONObject(i);
-                JSONArray edges = m.getJSONObject("characters").getJSONArray("edges");
-                for (int e = 0; e < edges.length(); e++) {
-                    if (edges.getJSONObject(e).getJSONArray("voiceActors").length() > 0) {
-                        dubbed.add(m.getInt("id"));
-                        break;
-                    }
-                }
+    private static void applyDubs(HomeFeed feed, JSONObject dubs) {
+        Set<Integer> full = ids(dubs.optJSONArray("dubbed"));
+        Set<Integer> partial = ids(dubs.optJSONArray("partial"));
+        for (List<Anime> list : allLists(feed)) {
+            for (Anime a : list) {
+                a.hasEnglishDub = full.contains(a.malId) || partial.contains(a.malId);
+                // A finished, fully dubbed title has every episode dubbed. Otherwise the count is unknown.
+                a.dubCount = a.finished && full.contains(a.malId) ? a.totalEpisodes : 0;
             }
         }
-        for (List<Anime> list : allLists(feed)) {
-            for (Anime a : list) a.hasEnglishDub = dubbed.contains(a.id);
-        }
+    }
+
+    private static Set<Integer> ids(JSONArray array) {
+        Set<Integer> out = new HashSet<>();
+        for (int i = 0; array != null && i < array.length(); i++) out.add(array.optInt(i));
+        return out;
     }
 }

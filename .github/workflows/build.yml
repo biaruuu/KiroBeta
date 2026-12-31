@@ -14,7 +14,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: sh gradlew assembleDebug --no-daemon 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - run: sh gradlew assembleRelease --no-daemon 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
         shell: bash
       - name: Check the live API
         id: api
@@ -46,11 +46,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
-          APK="KiroBeta-$VERSION-debug.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          APK="KiroBeta-$VERSION.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
           if gh release view "v$VERSION" >/dev/null 2>&1; then
             gh release upload "v$VERSION" "$APK" --clobber
           else
             gh release create "v$VERSION" "$APK" --target "$GITHUB_SHA" --prerelease \
-              --title "KiroBeta $VERSION" --notes "Live AniList data, fullscreen hero, official watch links. Uninstall the older build first."
+              --title "KiroBeta $VERSION" --notes "Smoother scrolling, bigger cards, shorter hero, MyDubList dub data. Uninstall the older build first."
           fi

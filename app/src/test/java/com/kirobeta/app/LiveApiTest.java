@@ -20,7 +20,7 @@ public class LiveApiTest {
         HomeFeed feed;
         try (PrintWriter out = new PrintWriter("build/live-data.txt")) {
             try {
-                feed = new AniListRepository(null).load(true);
+                feed = new AniListRepository().load();
             } catch (Exception e) {
                 e.printStackTrace(out);
                 throw e;
@@ -32,10 +32,12 @@ public class LiveApiTest {
                 out.println(field.getName() + " (" + list.size() + ")");
                 for (Anime a : list.subList(0, Math.min(4, list.size()))) {
                     out.println("   " + a.title + " | " + a.format + " | out " + a.episodesOut
-                            + " | dub " + a.hasEnglishDub + " | streams " + a.streams.size());
+                            + " | dub " + a.hasEnglishDub + " " + a.dubCount + " | streams " + a.streams.size());
                 }
             }
         }
+        org.junit.Assert.assertTrue("MyDubList gave no dub counts",
+                feed.mostPopular.stream().anyMatch(a -> a.hasEnglishDub && a.dubCount > 0));
         for (Field field : HomeFeed.class.getFields()) {
             if (List.class.isAssignableFrom(field.getType())) {
                 List<?> list = (List<?>) field.get(feed);

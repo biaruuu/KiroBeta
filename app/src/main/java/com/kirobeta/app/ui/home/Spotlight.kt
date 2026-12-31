@@ -40,14 +40,14 @@ import com.kirobeta.app.ui.theme.Kiro
 import com.kirobeta.app.ui.theme.Type
 import kotlinx.coroutines.launch
 
-/** Fullscreen swipeable hero that fades into the page, with centered dots. */
+/** Swipeable hero that fades into the page, with centered dots. */
 @Composable
-fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, bottomInset: Dp, onWatch: (Anime) -> Unit, onDetails: (Anime) -> Unit) {
+fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, onWatch: (Anime) -> Unit, onDetails: (Anime) -> Unit) {
     if (items.isEmpty()) return
     val pager = rememberPagerState { items.size }
     val scope = rememberCoroutineScope()
     val c = Kiro.colors
-    val short = height < 520.dp
+    val short = height < 440.dp
     val align = if (wide) Alignment.Start else Alignment.CenterHorizontally
     val textAlign = if (wide) TextAlign.Start else TextAlign.Center
 
@@ -56,14 +56,14 @@ fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, bottomInset: Dp, on
             val anime = items[page]
             Box(Modifier.fillMaxSize()) {
                 // Tall cover on upright screens, wide banner on landscape ones.
-                Picture(if (wide) anime.bannerUrl ?: anime.coverUrl else anime.coverUrl, null, Modifier.fillMaxSize())
+                Picture(if (wide) anime.bannerUrl ?: anime.heroUrl else anime.heroUrl, null, Modifier.fillMaxSize())
                 // Shadow under the top bar, then a long fade into the page color.
                 Box(
                     Modifier.fillMaxSize().background(
                         Brush.verticalGradient(
                             0f to c.background.copy(alpha = 0.7f),
                             0.18f to Color.Transparent,
-                            0.4f to Color.Transparent,
+                            0.3f to Color.Transparent,
                             0.64f to c.background.copy(alpha = 0.85f),
                             0.9f to c.background,
                         ),
@@ -80,8 +80,8 @@ fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, bottomInset: Dp, on
                     Modifier
                         .align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
                         .widthIn(max = 640.dp)
-                        .padding(start = if (wide) 48.dp else 24.dp, end = 24.dp, bottom = 56.dp + bottomInset),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                        .padding(start = if (wide) 48.dp else 24.dp, end = 24.dp, bottom = 48.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                     horizontalAlignment = align,
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -111,7 +111,7 @@ fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, bottomInset: Dp, on
         }
         // Covers the hairline that rounding can leave between the image and the page.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp).background(c.background))
-        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp + bottomInset)) {
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp)) {
             repeat(items.size) { i ->
                 val dot by animateDpAsState(if (i == pager.currentPage) 24.dp else 8.dp, label = "dot")
                 Box(

@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -37,23 +40,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import com.kirobeta.app.R
 import com.kirobeta.app.data.Anime
 import com.kirobeta.app.data.HomeFeed
-import com.kirobeta.app.ui.components.IconButtonOutline
 import com.kirobeta.app.ui.theme.Kiro
 import com.kirobeta.app.ui.theme.Type
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(feed: HomeFeed, dark: Boolean, onToggleTheme: () -> Unit, onRefresh: () -> Unit) {
+fun HomeScreen(feed: HomeFeed, refreshing: Boolean, onRefresh: () -> Unit) {
     val c = Kiro.colors
     val list = rememberLazyListState()
     val uri = LocalUriHandler.current
     var details by remember { mutableStateOf<Anime?>(null) }
     val scrolled by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 40 } }
 
-    val openUrl: (String) -> Unit = { url -> runCatching { uri.openUri(url) } }
-    val open: (Anime) -> Unit = { details = it }
+    val openUrl: (String) -> Unit = remember(uri) { { url -> runCatching { uri.openUri(url) } } }
+    val open: (Anime) -> Unit = remember { { details = it } }
     // Straight to the official service when there is one, otherwise show the options.
     val watch: (Anime) -> Unit = { a -> if (a.streams.size == 1) openUrl(a.streams[0].url) else open(a) }
 
@@ -62,54 +64,58 @@ fun HomeScreen(feed: HomeFeed, dark: Boolean, onToggleTheme: () -> Unit, onRefre
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         contentAlignment = Alignment.TopCenter,
     ) {
-        val width = maxWidth
-        val content = minOf(width, 1440.dp)
-        val wide = width >= 840.dp || width > maxHeight
-        val gutter = if (width >= 600.dp) 24.dp else 12.dp
+        val content = minOf(maxWidth, 1440.dp)
+        val gutter = if (content >= 600.dp) 24.dp else 12.dp
         val cardWidth = when {
-            content >= 840.dp -> 184.dp
-            content >= 600.dp -> 160.dp
-            else -> 140.dp
+            content >= 840.dp -> 200.dp
+            content >= 600.dp -> 180.dp
+            else -> 160.dp
         }
-        val columns = ((content - gutter * 2) / (if (content >= 600.dp) 168.dp else 108.dp)).toInt().coerceIn(2, 8)
-        val heroHeight = maxHeight.coerceAtLeast(360.dp)
+        // Two columns on phones, more as the screen gets wider.
+        val columns = ((content - gutter * 2) / (if (content >= 600.dp) 188.dp else 160.dp)).toInt().coerceIn(2, 7)
+        val heroHeight = (maxHeight * 0.6f).coerceIn(minOf(320.dp, maxHeight), 540.dp)
+        val wide = maxWidth > heroHeight * 1.2f
         val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val section = Modifier.widthIn(max = 1440.dp).fillMaxWidth().padding(horizontal = gutter)
+        val spaced = section.padding(top = 28.dp)
+        val latest = remember(feed, columns) { gridRows(feed.latestEpisodes, columns) }
 
-        LazyColumn(
-            state = list,
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            contentPadding = PaddingValues(
-                bottom = 32.dp + bottomInset,
-            ),
-            verticalArrangement = Arrangement.spacedBy(32.dp),
-        ) {
-            item { Spotlight(feed.spotlight, heroHeight, wide, bottomInset, watch, open) }
-            if (feed.stale) {
-                item { Text("Offline. Showing the last saved list", section, style = Type.small, color = c.mutedForeground) }
-            }
-            item { Box(section) { PosterGrid("Latest episodes", "Just aired in Japan", feed.latestEpisodes, columns, open) } }
-            item { Box(section) { PosterRow("Trending", "What people are watching now", feed.trending, cardWidth, open, ranked = true) } }
-            item { Box(section) { PosterRow("New releases", "Recently started and still airing", feed.newReleases, cardWidth, open) } }
-            item { Box(section) { TopTen(feed, open) } }
-            item {
+        PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                state = list,
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                contentPadding = PaddingValues(bottom = 24.dp + bottomInset),
+            ) {
+                item(key = "hero") { Spotlight(feed.spotlight, heroHeight, wide, watch, open) }
+                item(key = "latest-title") { Box(section.padding(top = 12.dp)) { SectionTitle("Latest episodes") } }
+                items(latest, key = { row -> "latest-${row.first().id}" }) { PosterGridRow(it, columns, open, section) }
+                item(key = "trending") { Box(spaced) { PosterRow("Trending", feed.trending, cardWidth, open, ranked = true) } }
+                item(key = "new") { Box(spaced) { PosterRow("New releases", feed.newReleases, cardWidth, open) } }
+                item(key = "top10") { Box(spaced) { TopTen(feed, open) } }
                 val lists = listOf("Top airing" to feed.topAiring, "Most popular" to feed.mostPopular, "Completed" to feed.completed)
                 if (content >= 840.dp) {
-                    Row(section, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        lists.forEach { (title, items) -> RankCard(title, items, open, Modifier.weight(1f)) }
+                    item(key = "ranks") {
+                        Row(spaced, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            lists.forEach { (title, entries) -> RankCard(title, entries, open, Modifier.weight(1f)) }
+                        }
                     }
                 } else {
-                    Column(section, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        lists.forEach { (title, items) -> RankCard(title, items, open, Modifier.fillMaxWidth()) }
+                    lists.forEach { (title, entries) ->
+                        item(key = title) { Box(section.padding(top = 16.dp)) { RankCard(title, entries, open, Modifier.fillMaxWidth()) } }
                     }
                 }
+                item(key = "movies") { Box(spaced) { PosterRow("Top movies", feed.topMovies, cardWidth, open) } }
+                item(key = "credits") {
+                    Text(
+                        "Data from AniList. Dub data © MyDubList (mydublist.com), CC BY 4.0",
+                        spaced.padding(start = 4.dp), style = Type.small, color = c.mutedForeground,
+                    )
+                }
             }
-            item { Box(section) { PosterRow("Top movies", "Highest rated films", feed.topMovies, cardWidth, open) } }
-            item { Text("Data from AniList", section.padding(start = 4.dp), style = Type.small, color = c.mutedForeground) }
         }
 
-        TopBar(scrolled, dark, onToggleTheme, onRefresh)
+        TopBar(scrolled)
     }
 
     details?.let { DetailsSheet(it, onDismiss = { details = null }, onOpenUrl = openUrl) }
@@ -117,23 +123,16 @@ fun HomeScreen(feed: HomeFeed, dark: Boolean, onToggleTheme: () -> Unit, onRefre
 
 /** Transparent over the hero, solid once the page scrolls. */
 @Composable
-private fun TopBar(solid: Boolean, dark: Boolean, onToggleTheme: () -> Unit, onRefresh: () -> Unit) {
+private fun TopBar(solid: Boolean) {
     val c = Kiro.colors
     val background by animateColorAsState(if (solid) c.background else Color.Transparent, label = "bar")
     Column(Modifier.fillMaxWidth().background(background).statusBarsPadding()) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("KiroBeta", Modifier.weight(1f), style = Type.title, color = c.foreground)
-            IconButtonOutline(R.drawable.ic_refresh, "Refresh", onRefresh)
-            IconButtonOutline(
-                icon = if (dark) R.drawable.ic_sun else R.drawable.ic_moon,
-                label = if (dark) "Switch to light theme" else "Switch to dark theme",
-                onClick = onToggleTheme,
-            )
-            Box(Modifier.size(36.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(c.primary), contentAlignment = Alignment.Center) {
                 Text("K", style = Type.label, color = c.primaryForeground)
             }
         }

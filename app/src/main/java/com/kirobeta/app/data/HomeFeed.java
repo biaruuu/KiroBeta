@@ -16,6 +16,4 @@ public final class HomeFeed {
     public final List<Anime> mostPopular = new ArrayList<>();
     public final List<Anime> completed = new ArrayList<>();
     public final List<Anime> topMovies = new ArrayList<>();
-    /** True when the network failed and this is an older saved copy. */
-    public boolean stale;
 }

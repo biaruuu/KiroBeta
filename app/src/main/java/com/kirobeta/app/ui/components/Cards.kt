@@ -46,7 +46,7 @@ fun Picture(url: String?, description: String?, modifier: Modifier = Modifier) {
 fun TypeBadge(label: String) {
     Text(
         label,
-        Modifier.clip(RoundedCornerShape(6.dp)).background(Badge.type).padding(horizontal = 8.dp, vertical = 4.dp),
+        Modifier.clip(RoundedCornerShape(4.dp)).background(Badge.type).padding(horizontal = 5.dp, vertical = 3.dp),
         style = Type.badge,
         color = Color.White,
     )
@@ -55,24 +55,23 @@ fun TypeBadge(label: String) {
 @Composable
 private fun CountSegment(@DrawableRes icon: Int, label: String, count: Int?, color: Color) {
     Row(
-        Modifier.background(color).height(24.dp).padding(horizontal = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.background(color).height(18.dp).padding(horizontal = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), label, Modifier.size(14.dp), Badge.ink)
+        Icon(painterResource(icon), label, Modifier.size(11.dp), Badge.ink)
         if (count != null) Text("$count", style = Type.badge, color = Badge.ink)
     }
 }
 
-/**
- * Green: episodes out. Blue: an English dub is listed.
- * AniList has no dubbed episode count, so the blue part shows no number.
- */
+/** Green: episodes out. Blue: English dub, with a count when it is known. */
 @Composable
 fun SubDubBadge(anime: Anime, modifier: Modifier = Modifier) {
-    Row(modifier.clip(RoundedCornerShape(6.dp))) {
+    Row(modifier.clip(RoundedCornerShape(4.dp))) {
         if (anime.episodesOut > 0) CountSegment(R.drawable.ic_cc, "Episodes out", anime.episodesOut, Badge.sub)
-        if (anime.hasEnglishDub) CountSegment(R.drawable.ic_mic, "English dub", null, Badge.dub)
+        if (anime.hasEnglishDub) {
+            CountSegment(R.drawable.ic_mic, "English dub", anime.dubCount.takeIf { it > 0 }, Badge.dub)
+        }
     }
 }
 
@@ -99,8 +98,8 @@ fun PosterCard(anime: Anime, onClick: () -> Unit, modifier: Modifier = Modifier,
     Column(modifier.focusRing(CardShape).clickable(onClick = onClick).padding(4.dp)) {
         Box(Modifier.aspectRatio(2f / 3f).clip(CardShape).border(1.dp, c.border, CardShape)) {
             Picture(anime.coverUrl, anime.title, Modifier.fillMaxSize())
-            Box(Modifier.align(Alignment.TopStart).padding(8.dp)) { TypeBadge(anime.format) }
-            SubDubBadge(anime, Modifier.align(Alignment.BottomStart).padding(8.dp))
+            Box(Modifier.align(Alignment.TopStart).padding(6.dp)) { TypeBadge(anime.format) }
+            SubDubBadge(anime, Modifier.align(Alignment.BottomStart).padding(6.dp))
         }
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (rank != null) Text("$rank", style = Type.display, color = c.mutedForeground)

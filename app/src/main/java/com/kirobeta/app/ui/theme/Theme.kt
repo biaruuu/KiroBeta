@@ -58,14 +58,14 @@ private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) 
 )
 
 object Type {
-    val hero = style(32, 38, FontWeight.SemiBold)
-    val heroWide = style(48, 54, FontWeight.SemiBold)
+    val hero = style(26, 32, FontWeight.SemiBold)
+    val heroWide = style(36, 42, FontWeight.SemiBold)
     val display = style(28, 34, FontWeight.SemiBold)
-    val title = style(20, 28, FontWeight.SemiBold)
+    val title = style(18, 24, FontWeight.SemiBold)
     val body = style(14, 22)
     val label = style(14, 20, FontWeight.Medium)
     val small = style(12, 16)
-    val badge = style(12, 16, FontWeight.SemiBold)
+    val badge = style(10, 12, FontWeight.SemiBold)
 }
 
 private val LocalColors = staticCompositionLocalOf { Dark }

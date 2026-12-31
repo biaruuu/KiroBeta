@@ -16,9 +16,11 @@ public final class Anime {
     }
 
     public int id;
+    public int malId;               // used to look up MyDubList
     public String title = "";
     public String format = "";      // TV, Movie, OVA...
-    public String coverUrl;
+    public String coverUrl;         // card size
+    public String heroUrl;          // full size
     public String bannerUrl;        // may be null
     public String synopsis = "";
     public String genres = "";
@@ -26,7 +28,9 @@ public final class Anime {
     public int score;               // 0..100, 0 when unrated
     public int episodesOut;         // episodes aired so far
     public int totalEpisodes;       // 0 when not announced
-    public boolean hasEnglishDub;   // an English voice cast is listed
+    public boolean finished;
+    public boolean hasEnglishDub;   // dubbed or partly dubbed, per MyDubList
+    public int dubCount;            // known only for finished, fully dubbed titles
     public int latestEpisode;       // set only in the latest episodes list
     public long airedAt;            // epoch seconds, latest episodes only
     public String trailerUrl;       // may be null
@@ -35,10 +39,10 @@ public final class Anime {
 
     Anime copy() {
         Anime a = new Anime();
-        a.id = id; a.title = title; a.format = format; a.coverUrl = coverUrl;
-        a.bannerUrl = bannerUrl; a.synopsis = synopsis; a.genres = genres; a.year = year;
-        a.score = score; a.episodesOut = episodesOut; a.totalEpisodes = totalEpisodes;
-        a.hasEnglishDub = hasEnglishDub; a.trailerUrl = trailerUrl; a.siteUrl = siteUrl;
+        a.id = id; a.malId = malId; a.title = title; a.format = format; a.coverUrl = coverUrl;
+        a.heroUrl = heroUrl; a.bannerUrl = bannerUrl; a.synopsis = synopsis; a.genres = genres;
+        a.year = year; a.score = score; a.episodesOut = episodesOut; a.totalEpisodes = totalEpisodes;
+        a.finished = finished; a.trailerUrl = trailerUrl; a.siteUrl = siteUrl;
         a.streams.addAll(streams);
         return a;
     }

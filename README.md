@@ -8,9 +8,11 @@ Android anime app, home screen. Kotlin (Jetpack Compose UI) and Java (data).
   including the hidden `.github` folder. Each push to main builds the APK and publishes it under Releases.
 
 ## Data
-Live from the [AniList GraphQL API](https://docs.anilist.co) (no key; free for non-commercial use).
-The green badge is episodes aired. The blue badge means an English voice cast is listed; AniList has no dubbed episode count.
-"Watch" opens official streaming services. The app hosts no video.
+Fetched live, with nothing saved for offline use.
+- Titles, rankings and watch links: [AniList](https://docs.anilist.co) (free for non-commercial use).
+- English dubs: [MyDubList](https://mydublist.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The green badge is episodes aired. The blue badge is an English dub; its number appears only for finished, fully dubbed titles.
 
 ## Not built yet
 In-app player, search, accounts, saved list.

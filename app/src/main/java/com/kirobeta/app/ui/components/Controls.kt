@@ -53,35 +53,17 @@ fun KiroButton(
         modifier = modifier
             .focusRing()
             .padding(2.dp)
-            .height(40.dp)
+            .height(36.dp)
             .clip(ControlShape)
             .background(if (outline) c.background else c.primary)
             .border(1.dp, if (outline) c.border else c.primary, ControlShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(painterResource(icon), null, Modifier.size(16.dp), content)
         Text(text, style = Type.label, color = content, maxLines = 1)
-    }
-}
-
-@Composable
-fun IconButtonOutline(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
-    val c = Kiro.colors
-    Box(
-        Modifier
-            .focusRing()
-            .padding(2.dp)
-            .size(40.dp)
-            .clip(ControlShape)
-            .background(c.background)
-            .border(1.dp, c.border, ControlShape)
-            .clickable(onClickLabel = label, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(painterResource(icon), label, Modifier.size(18.dp), c.foreground)
     }
 }
 
@@ -98,9 +80,9 @@ fun SegmentedTabs(options: List<String>, selected: Int, onSelect: (Int) -> Unit)
                     .clip(RoundedCornerShape(6.dp))
                     .background(if (active) c.background else Color.Transparent)
                     .clickable { onSelect(index) }
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
-                Text(option, style = Type.label, color = if (active) c.foreground else c.mutedForeground)
+                Text(option, style = Type.small, color = if (active) c.foreground else c.mutedForeground)
             }
         }
     }

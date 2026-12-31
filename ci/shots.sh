@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs the APK on the emulator and captures phone, landscape and tablet in both themes.
 mkdir -p preview
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/release/app-release.apk
 adb logcat -c
 shot() { adb exec-out screencap -p > "preview/$1.png"; }
 start() {
@@ -19,7 +19,7 @@ scroll 500 1900 300; scroll 500 1900 300; shot 04-phone-dark-lists
 adb shell cmd uimode night no
 start 15; shot 05-phone-light-hero
 scroll 500 1900 300; shot 06-phone-light-latest
-adb shell input tap 200 1200; sleep 5; shot 07-phone-light-details
+adb shell input tap 270 1500; sleep 5; shot 07-phone-light-details
 
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
