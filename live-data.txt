@@ -1,0 +1,55 @@
+spotlight (6)
+   ONE PIECE | TV | out 1180 | dub true 0 | streams 8
+   Even the Student Council Has Its Holes! | TV | out 12 | dub true 12 | streams 3
+   Black Clover Season 2 | TV | out 13 | dub true 13 | streams 3
+   Black Clover | TV | out 170 | dub true 170 | streams 4
+latestEpisodes (31)
+   Gekkan! Nanmono Anime | ONA | out 21 | dub false 0 | streams 1
+   The Reincarnated Elf Left on a Journey to Master His Magic and With His Extra Lifespan Became a Living Legend | ONA | out 1 | dub false 0 | streams 1
+   The Detective Is Already Dead Season 2 | TV | out 13 | dub true 13 | streams 1
+   mofusand | ONA | out 53 | dub false 0 | streams 1
+trending (20)
+   The Reincarnated Elf Left on a Journey to Master His Magic and With His Extra Lifespan Became a Living Legend | ONA | out 1 | dub false 0 | streams 1
+   ONE PIECE | TV | out 1180 | dub true 0 | streams 8
+   Even the Student Council Has Its Holes! | TV | out 12 | dub true 12 | streams 3
+   Black Clover Season 2 | TV | out 13 | dub true 13 | streams 3
+newReleases (20)
+   The Reincarnated Elf Left on a Journey to Master His Magic and With His Extra Lifespan Became a Living Legend | ONA | out 1 | dub false 0 | streams 1
+   Spirit Circle | TV | out 7 | dub false 0 | streams 1
+   Disney Twisted-Wonderland: The Animation - Episode of Savanaclaw | ONA | out 2 | dub true 0 | streams 1
+   DemVAMPS | ONA | out 0 | dub false 0 | streams 1
+topToday (10)
+   ONE PIECE | TV | out 1180 | dub true 0 | streams 8
+   Black Clover Season 2 | TV | out 13 | dub true 13 | streams 3
+   The Reincarnated Elf Left on a Journey to Master His Magic and With His Extra Lifespan Became a Living Legend | ONA | out 1 | dub false 0 | streams 1
+   Even the Student Council Has Its Holes! | TV | out 12 | dub true 12 | streams 3
+topWeek (10)
+   Black Clover Season 2 | TV | out 13 | dub true 13 | streams 3
+   The Ramparts of Ice Season 2 | TV | out 13 | dub true 13 | streams 1
+   Even the Student Council Has Its Holes! | TV | out 12 | dub true 12 | streams 3
+   The Exiled Heavy Knight Knows How to Game the System | TV | out 26 | dub true 26 | streams 4
+topMonth (10)
+   Overgeared | ONA | out 12 | dub true 12 | streams 1
+   The Apothecary Diaries Season 3 | TV | out 12 | dub true 12 | streams 2
+   Black Clover Season 2 | TV | out 13 | dub true 13 | streams 3
+   The Laid-Off Cheat-Granting Mage Enjoys a Second Lease on Life | TV | out 12 | dub true 12 | streams 3
+topAiring (8)
+   ONE PIECE | TV | out 1180 | dub true 0 | streams 8
+   Chiikawa | TV short | out 0 | dub true 0 | streams 2
+   Detective Conan | TV | out 1225 | dub true 0 | streams 6
+   Dragon Ball Super: Beerus | TV | out 12 | dub true 0 | streams 2
+mostPopular (8)
+   Attack on Titan | TV | out 25 | dub true 25 | streams 5
+   Demon Slayer: Kimetsu no Yaiba | TV | out 26 | dub true 26 | streams 3
+   JUJUTSU KAISEN | TV | out 24 | dub true 24 | streams 6
+   Death Note | TV | out 37 | dub true 37 | streams 7
+completed (8)
+   The Detective Is Already Dead Season 2 | TV | out 13 | dub true 13 | streams 1
+   PSYREN | TV | out 10 | dub true 10 | streams 1
+   Reborn as a Space Mercenary: I Woke Up Piloting the Strongest Starship! | TV | out 13 | dub true 13 | streams 1
+   Blue Box Season 2 | TV | out 12 | dub true 12 | streams 1
+topMovies (20)
+   Gintama: THE VERY FINAL | Movie | out 1 | dub true 1 | streams 2
+   Chainsaw Man – The Movie: Reze Arc | Movie | out 1 | dub true 1 | streams 1
+   A Silent Voice | Movie | out 1 | dub true 1 | streams 1
+   Kizumonogatari Part 3: Reiketsu | Movie | out 1 | dub false 0 | streams 0
