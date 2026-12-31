@@ -76,6 +76,7 @@ fun IconButtonOutline(@DrawableRes icon: Int, label: String, onClick: () -> Unit
             .padding(2.dp)
             .size(40.dp)
             .clip(ControlShape)
+            .background(c.background)
             .border(1.dp, c.border, ControlShape)
             .clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,

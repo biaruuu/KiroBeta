@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 
 /** Fullscreen swipeable hero that fades into the page, with centered dots. */
 @Composable
-fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, onWatch: (Anime) -> Unit, onDetails: (Anime) -> Unit) {
+fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, bottomInset: Dp, onWatch: (Anime) -> Unit, onDetails: (Anime) -> Unit) {
     if (items.isEmpty()) return
     val pager = rememberPagerState { items.size }
     val scope = rememberCoroutineScope()
@@ -64,7 +64,7 @@ fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, onWatch: (Anime) ->
                             0f to c.background.copy(alpha = 0.7f),
                             0.18f to Color.Transparent,
                             0.4f to Color.Transparent,
-                            0.66f to c.background.copy(alpha = 0.85f),
+                            0.64f to c.background.copy(alpha = 0.85f),
                             0.9f to c.background,
                         ),
                     ),
@@ -80,7 +80,7 @@ fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, onWatch: (Anime) ->
                     Modifier
                         .align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
                         .widthIn(max = 640.dp)
-                        .padding(start = if (wide) 48.dp else 24.dp, end = 24.dp, bottom = 56.dp),
+                        .padding(start = if (wide) 48.dp else 24.dp, end = 24.dp, bottom = 56.dp + bottomInset),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalAlignment = align,
                 ) {
@@ -109,7 +109,9 @@ fun Spotlight(items: List<Anime>, height: Dp, wide: Boolean, onWatch: (Anime) ->
                 }
             }
         }
-        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
+        // Covers the hairline that rounding can leave between the image and the page.
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp).background(c.background))
+        Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp + bottomInset)) {
             repeat(items.size) { i ->
                 val dot by animateDpAsState(if (i == pager.currentPage) 24.dp else 8.dp, label = "dot")
                 Box(

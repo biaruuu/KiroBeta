@@ -73,6 +73,7 @@ fun HomeScreen(feed: HomeFeed, dark: Boolean, onToggleTheme: () -> Unit, onRefre
         }
         val columns = ((content - gutter * 2) / (if (content >= 600.dp) 168.dp else 108.dp)).toInt().coerceIn(2, 8)
         val heroHeight = maxHeight.coerceAtLeast(360.dp)
+        val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val section = Modifier.widthIn(max = 1440.dp).fillMaxWidth().padding(horizontal = gutter)
 
         LazyColumn(
@@ -80,11 +81,11 @@ fun HomeScreen(feed: HomeFeed, dark: Boolean, onToggleTheme: () -> Unit, onRefre
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             contentPadding = PaddingValues(
-                bottom = 32.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                bottom = 32.dp + bottomInset,
             ),
             verticalArrangement = Arrangement.spacedBy(32.dp),
         ) {
-            item { Spotlight(feed.spotlight, heroHeight, wide, watch, open) }
+            item { Spotlight(feed.spotlight, heroHeight, wide, bottomInset, watch, open) }
             if (feed.stale) {
                 item { Text("Offline. Showing the last saved list", section, style = Type.small, color = c.mutedForeground) }
             }

@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.KiroBeta" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0A0A0A</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>
