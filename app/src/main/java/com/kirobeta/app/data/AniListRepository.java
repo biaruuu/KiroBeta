@@ -28,7 +28,7 @@ public final class AniListRepository {
     private static final long FRESH_MS = 10 * 60 * 1000;
 
     private static final String FIELDS =
-            "fragment m on Media { id isAdult countryOfOrigin title { english romaji } format status "
+            "fragment m on Media { id type isAdult countryOfOrigin title { english romaji } format status "
             + "episodes nextAiringEpisode { episode } coverImage { extraLarge } bannerImage "
             + "description(asHtml: false) genres seasonYear startDate { year } averageScore siteUrl "
             + "trailer { id site } externalLinks { site url type language } }";
@@ -54,7 +54,7 @@ public final class AniListRepository {
     private final File cache; // may be null
 
     public AniListRepository(File cacheDir) {
-        cache = cacheDir == null ? null : new File(cacheDir, "home-v2.json");
+        cache = cacheDir == null ? null : new File(cacheDir, "home-v3.json");
     }
 
     public HomeFeed load(boolean force) throws IOException {
@@ -218,7 +218,7 @@ public final class AniListRepository {
         for (int i = 0; i < rows.length(); i++) {
             JSONObject row = rows.getJSONObject(i);
             JSONObject media = field.equals("media") ? row : row.optJSONObject("media");
-            if (media == null || media.optBoolean("isAdult")) continue;
+            if (media == null || media.optBoolean("isAdult") || !"ANIME".equals(media.optString("type"))) continue;
             // The airing feed includes many short web series from elsewhere; keep Japanese releases.
             if (field.equals("airingSchedules") && !"JP".equals(media.optString("countryOfOrigin"))) continue;
             Anime a = anime(media);

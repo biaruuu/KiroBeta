@@ -38,7 +38,13 @@ public class LiveApiTest {
         }
         for (Field field : HomeFeed.class.getFields()) {
             if (List.class.isAssignableFrom(field.getType())) {
-                assertFalse(field.getName() + " is empty", ((List<?>) field.get(feed)).isEmpty());
+                List<?> list = (List<?>) field.get(feed);
+                assertFalse(field.getName() + " is empty", list.isEmpty());
+                for (Object item : list) {
+                    String format = ((Anime) item).format;
+                    assertFalse(field.getName() + " has a book: " + format,
+                            format.equals("MANGA") || format.equals("NOVEL") || format.equals("ONE_SHOT"));
+                }
             }
         }
     }
