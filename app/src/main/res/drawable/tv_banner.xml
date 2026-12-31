@@ -1,0 +1,13 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <size android:width="320dp" android:height="180dp" />
+            <solid android:color="#09090B" />
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/ic_mark"
+        android:width="72dp"
+        android:height="72dp"
+        android:gravity="center" />
+</layer-list>
